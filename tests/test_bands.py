@@ -165,6 +165,9 @@ C.ok(kinds(bs) == [1, 6, 9] and abs(math.log2(bs[1][2] / 1500)) < 0.1 and abs(bs
      f"Telephone with a hump at 1.5 kHz: the two cuts and one bell, no bells piled at the walls {bs}")
 bs = fit(lambda f: -36 if f < 100 else 4)
 C.ok(kinds(bs) == [3, 6], f"A wall at 100 Hz with the rest 4 dB up: a cut and a shelf {bs}")
+bs = fit(lambda f: -36 if f < 100 else -12)
+C.ok(kinds(bs) == [3, 6] and abs(math.log2(bs[1][2] / 100)) < 0.25,
+     f"A wall at 100 Hz with the rest at −12 dB: the cut's corner where the drawing levels off, and a shelf {bs}")
 bs = fit(lambda f: -36 if f < 200 else -6 + bell(f, 300, 8, 0.3))
 C.ok(len(bs) <= 3 and 6 in kinds(bs) and vm["fit_rms"] < 0.8 and all(abs(g) <= 9 for _, _, _, g, _ in bs),
      f"A wall with a hump right beside it: the cut's corner leaves the hump alone {bs} ({vm['fit_rms']:.2f} dB)")

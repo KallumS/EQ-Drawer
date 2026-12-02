@@ -378,10 +378,10 @@ function fit_tables() local(j, u, i, s, n, w, k, d)
   );
   // the fit's bells stay within the drawing's own reach
   // up as far as the drawing goes up, down as far as it goes down (off
-  // the floor and away from a wall's knee), and 3 dB more
+  // the floor), and 3 dB more
   fit_up = 3; fit_down = 3; j = 0;
   while (j < GN) (
-    GW[j] >= 0.99 && GT[j] > DBFLOOR ? ( fit_up = max(fit_up, GT[j] + 3); fit_down = max(fit_down, -GT[j] + 3); );
+    GW[j] && GT[j] > DBFLOOR ? ( fit_up = max(fit_up, GT[j] + 3); fit_down = max(fit_down, -GT[j] + 3); );
     j += 1;
   );
   w = 0; j = 0; while (j < GN) ( w += GW[j]; j += 1; );

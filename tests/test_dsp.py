@@ -208,30 +208,31 @@ C.ok(np.max(np.abs(np.diff(L))) <= np.max(np.abs(np.diff(Ls))) * 1.02, "and back
 fx, vm = fresh(24000.0)
 fx.set_slider(3, 1)
 settle(fx)
-C.eq(vm["pdc_delay"], 256.0 + 2048, "Linear at 24 kHz: REAPER is told of 2304 samples' delay")
-L, R = impulse(fx, 8192)
+C.eq(vm["pdc_delay"], 1024.0 + 8192, "Linear at 24 kHz: REAPER is told of 9216 samples' delay")
+L, R = impulse(fx, 12288)
 d = np.zeros(len(L))
-d[2304] = 1
-C.ok(np.max(np.abs(L - d)) < 1e-12, "Flat in Linear: exactly what went in, 2304 samples later")
+d[9216] = 1
+C.ok(np.max(np.abs(L - d)) < 1e-12, "Flat in Linear: exactly what went in, 9216 samples later")
 set_band(fx, 0, 1, 1000, 6, 1)
 set_band(fx, 1, 5, 80, 0, 0.707)
 set_band(fx, 2, 3, 6000, -4, 0.707)
 settle(fx)
-L, R = impulse(fx, 12288)
+L, R = impulse(fx, 20480)
 worst = max(abs(db_at(L, f, 24000.0) - want(fx, f)) for f in (100, 200, 500, 1000, 2000, 5000, 8000, 11000))
 C.ok(worst < 0.1, f"Linear: the analog shape exactly, 100 Hz to 11 kHz ({worst:.3f} dB at most)")
 C.near(db_at(L, 80, 24000.0), -3, 0.5, "and the low cut 3 dB down at 80 Hz")
-c = 2304
-C.ok(max(abs(L[c + i] - L[c - i]) for i in range(1, 2048)) < 1e-9, "The filter is symmetric about its middle: every frequency keeps its timing")
+c = 9216
+C.ok(max(abs(L[c + i] - L[c - i]) for i in range(1, 8192)) < 1e-9, "The filter is symmetric about its middle: every frequency keeps its timing")
 k = int(call(fx, "freq_pt", 1000) + 0.5)
 call(fx, "resp_update")
 C.near(vm.mem[int(vm["RESP"]) + k], db_at(L, call(fx, "pt_freq", k), 24000.0), 0.05, "What the canvas shows in Linear is what is heard")
-Lr, Rr = impulse(fx, 12288, right=True)
-C.ok(np.max(np.abs(L - Rr)) < 1e-12 and np.max(np.abs(R)) < 1e-12, "Left and right alike, and apart")
+Lr, Rr = impulse(fx, 20480, right=True)
+# (alike to rounding: the two travel as one complex signal through 16384-point sums)
+C.ok(np.max(np.abs(L - Rr)) < 1e-8 and np.max(np.abs(R)) < 1e-12, f"Left and right alike, and apart ({np.max(np.abs(L - Rr)):.2g}, {np.max(np.abs(R)):.2g})")
 
 fx.set_slider(2, -6)
 settle(fx)
-L2, _ = impulse(fx, 12288)
+L2, _ = impulse(fx, 20480)
 C.near(db_at(L2, 1000, 24000.0) - db_at(L, 1000, 24000.0), -6, 0.01, "Output in Linear: −6 dB")
 
 # a steep cut's far side stays deep: the window does that
@@ -239,16 +240,26 @@ fx, vm = fresh(24000.0)
 fx.set_slider(3, 1)
 set_band(fx, 0, 6, 500, 0, 0.707)
 settle(fx)
-L, _ = impulse(fx, 12288)
+L, _ = impulse(fx, 20480)
 C.ok(all(db_at(L, f, 24000.0) < -60 for f in (60, 100, 150, 200)),
      f"Linear, a 48 dB cut at 500 Hz: more than 60 dB down from 200 Hz under it ({max(db_at(L, f, 24000.0) for f in (60, 100, 150, 200)):.1f})")
+
+# low, narrow bands keep their shape: the filter is long, its window gentle
+fx, vm = fresh(24000.0)
+fx.set_slider(3, 1)
+set_band(fx, 0, 1, 40, -20, 8)
+set_band(fx, 1, 6, 25, 0, 0.707)
+settle(fx)
+L, _ = impulse(fx, 20480)
+C.near(db_at(L, 40, 24000.0), want(fx, 40), 1.0, f"Linear, a −20 dB notch of Q 8 at 40 Hz: {db_at(L, 40, 24000.0):.1f} dB there")
+C.near(db_at(L, 20, 24000.0), want(fx, 20), 1.0, f"and a 48 dB cut at 25 Hz: {db_at(L, 20, 24000.0):.1f} dB at 20 Hz against {want(fx, 20):.1f}")
 
 fx48, vm48 = fresh()
 fx48.set_slider(3, 1)
 set_band(fx48, 0, 1, 15000, 9, 1)
 settle(fx48)
-C.eq(vm48["pdc_delay"], 512.0 + 4096, "Linear at 48 kHz: 4608 samples (96 ms)")
-L, _ = impulse(fx48, 16384)
+C.eq(vm48["pdc_delay"], 2048.0 + 16384, "Linear at 48 kHz: 18432 samples (384 ms), a filter 0.7 s long")
+L, _ = impulse(fx48, 36864)
 C.near(db_at(L, 15000), 9, 0.1, "A 9 dB bell at 15 kHz, exactly, in Linear")
 C.near(db_at(L, 20000), want(fx48, 20000), 0.1, "and its analog shape at 20 kHz")
 
@@ -256,10 +267,10 @@ C.near(db_at(L, 20000), want(fx48, 20000), 0.1, "and its analog shape at 20 kHz"
 fx, vm = fresh(24000.0)
 fx.set_slider(3, 1)
 settle(fx)
-y = tone(1000, 12000, sr=24000.0)
-run(fx, y[:4000])
+y = tone(1000, 32000, sr=24000.0)
+run(fx, y[:12000])      # the tone itself arrives 9216 samples late
 set_band(fx, 0, 1, 1000, -30, 4)
-L, _ = run(fx, y[4000:])
+L, _ = run(fx, y[12000:])
 # a click is a sudden change of slope: a sine's second difference is at
 # most its amplitude times w^2; a jump from one filter to the other breaks it
 w = 2 * math.pi * 1000 / 24000
@@ -277,7 +288,7 @@ C.eq(vm["designs"], n0, "Linear: no new filter while nothing changes")
 for _ in range(20):
     set_band(fx, 0, 1, 1000, 3, 1)
     fx.block(64)
-C.ok(vm["designs"] - n0 <= 20 * 64 / 512 + 1, "and changes every block make one every other piece at most")
+C.ok(vm["designs"] - n0 <= 20 * 64 / (2 * vm["PART"]) + 1, "and changes every block make one every other piece at most")
 
 # switching
 fx, vm = fresh()
@@ -285,7 +296,7 @@ set_band(fx, 0, 1, 1000, 6, 1)
 settle(fx)
 fx.set_slider(3, 1)
 settle(fx)
-C.ok(vm["pdc_delay"] == 4608 and vm["lin_on"] == 1, "Natural to Linear: the long filter plays, and REAPER is told")
+C.ok(vm["pdc_delay"] == 18432 and vm["lin_on"] == 1, "Natural to Linear: the long filter plays, and REAPER is told")
 fx.set_slider(3, 0)
 settle(fx)
 L, _ = impulse(fx)

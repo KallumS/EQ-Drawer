@@ -21,10 +21,11 @@
 
 function dsp_mem()
 (
-  INR = INL + 1024; PREVL = INL + 2048; PREVR = INL + 3072; OUTL = INL + 4096; OUTR = INL + 5120;
+  INR = INL + 2048; PREVL = INL + 4096; PREVR = INL + 6144; OUTL = INL + 8192; OUTR = INL + 10240;
   ANAN = 8192;
-  ACC = WORK + 4096;    // the filtered block, old filter
-  ACC2 = WORK + 8192;   // and new (while they crossfade)
+  ACC = WORK + 8192;    // the filtered block, old filter
+  ACC2 = WORK + 16384;  // and new (while they crossfade)
+  HSTEP = 131072;       // from one set of pieces to the other
 );
 
 // --------------------------------------------------------------------------
@@ -184,13 +185,15 @@ function dsp_tidy() local(i, r, k)
 function dsp_setup()
 (
   dsp_mem();
-  FIRLEN = srate > 50000 ? 16384 : srate > 25000 ? 8192 : 4096;
+  // as long as REAPER's fft allows (32768): 0.7 s at 44.1/48 kHz, so even
+  // a narrow bell at 40 Hz keeps its shape
+  FIRLEN = srate > 25000 ? 32768 : 16384;
   KPART = 16;
   PART = FIRLEN / KPART;
-  ND = 2 * FIRLEN;
+  ND = FIRLEN;
   RAMP = max(1, floor(0.01 * srate));
-  memset(INL, 0, 6144);
-  memset(FDL, 0, 65536);
+  memset(INL, 0, 12288);
+  memset(FDL, 0, KPART * 4 * PART);
   memset(RING, 0, ANAN);
   memset(SECT, 0, 4 * NB * SECW);
   memset(BLAST, 0, 4 * NB);
@@ -222,8 +225,8 @@ function want_db(f) local(b, t, s, g)
 
 // Makes the linear-phase filter into FIR, then its pieces into set hs:
 // the gain asked for at every frequency, back to time, centred and shaped
-// by a Blackman window. Output is in it; Bypass is a click at its middle.
-function design_run(hs) local(k, f, m, n, d, g, base, w, half, p)
+// by a Tukey window. Output is in it; Bypass is a click at its middle.
+function design_run(hs) local(k, f, m, n, d, g, base, w, half, p, x)
 (
   half = ND / 2;
   k = 0;
@@ -241,13 +244,17 @@ function design_run(hs) local(k, f, m, n, d, g, base, w, half, p)
   n = 0;
   while (n < FIRLEN) (
     d = (n - FIRLEN / 2 + ND) % ND;
-    w = 0.42 - 0.5 * cos(2 * $pi * n / FIRLEN) + 0.08 * cos(4 * $pi * n / FIRLEN);
+    // a Tukey window: the middle 80% untouched, the outer tenth at each
+    // end faded out (a Blackman window over all of it smeared low, narrow
+    // bands: a -20 dB notch at 40 Hz came out -7)
+    x = abs(n - FIRLEN / 2) - 0.4 * FIRLEN;
+    w = x <= 0 ? 1 : 0.5 + 0.5 * cos($pi * x / (0.1 * FIRLEN));
     FIR[n] = DES[2 * d] / ND * w * g;
     n += 1;
   );
   // (flat or bypassed, every gain is 1, so this is exactly a click: the
   // sound comes through untouched, only later - tested)
-  base = HSET + hs * 65536;
+  base = HSET + hs * HSTEP;
   p = 0;
   while (p < KPART) (
     memset(WORK, 0, 4 * PART);
@@ -276,7 +283,7 @@ function dsp_sum(dst, hs) local(p, x, h, i, n, xr, xi, hr, hi)
   p = 0;
   while (p < KPART) (
     x = FDL + ((fslot - p + KPART) % KPART) * n;
-    h = HSET + hs * 65536 + p * n;
+    h = HSET + hs * HSTEP + p * n;
     i = 0;
     while (i < n) (
       xr = x[i]; xi = x[i + 1]; hr = h[i]; hi = h[i + 1];
@@ -341,7 +348,7 @@ function dsp_block()
   // Natural and Linear: a change of mode starts the other from silence
   linear() != lin_on ? (
     lin_on = linear();
-    memset(INL, 0, 6144); memset(FDL, 0, 65536);
+    memset(INL, 0, 12288); memset(FDL, 0, KPART * 4 * PART);
     ipos = 0; fslot = 0; xf_on = 0;
     // (Linear's first filter is made by the usual path: its buffers start
     // silent, so the first PART + FIRLEN/2 samples are silence either way)

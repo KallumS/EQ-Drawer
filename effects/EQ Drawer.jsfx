@@ -70,7 +70,7 @@ in_pin:right input
 out_pin:left output
 out_pin:right output
 
-options:maxmem=1048576
+options:maxmem=2097152
 
 import ed_curve.jsfx-inc
 import ed_bands.jsfx-inc

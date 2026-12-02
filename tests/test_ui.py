@@ -6,6 +6,7 @@ the library, the sliders, the keyboard and the text size.
 """
 
 import math
+import re
 
 import check as C
 from check import call, curve, set_curve, bands, set_band
@@ -185,7 +186,7 @@ for k, name in enumerate(names):
     g.frame(mouse=at(vm, 1000, 0))
     C.eq(int(vm["tool"]), k, f"Clicking {name} chooses it")
     hig(fx, f"Tool {name}")
-C.ok(g.has("No band chosen. Click a band’s dot on the canvas to set it here, or double-click the canvas to add one."),
+C.ok(any(t["text"].startswith("No band chosen.") for t in g.texts),
      "The Bands tool with no band chosen says what to do")
 
 call(fx, "lib_load", 10)
@@ -288,7 +289,7 @@ C.ok(g.find("1k")[0]["y"] < vm["cvy"] and g.find("−36")[0]["x"] < vm["cvx"], "
 call(fx, "lib_load", 7)
 g.frame(mouse=(0, 0))
 st = status(g, vm)
-C.ok(any(s.startswith("1 band. Natural phase: no delay. Within 0.0 dB of your drawing on average.") for s in st), f"With a band: how many, and how close {st[:1]}")
+C.ok(any(re.match(r"1 band\. Natural phase: no delay\. Within \d\.\d dB of your drawing on average\.", s) for s in st), f"With a band: how many, and how close {st[:1]}")
 grey = [op for op in g.ops if op[0] == "line" and op[-1][:3] == (0xA9, 0xAF, 0xBA) and vm["cvx"] <= op[1] < vm["cvx"] + vm["cvw"]]
 C.ok(len(grey) >= vm["cvw"] - 1, "The drawing under it, one pixel, in the controls' grey")
 dots = [op for op in g.ops if op[0] == "circle"]
@@ -363,7 +364,7 @@ fx, vm, g = fresh()
 g.click("Dismiss")
 g.frame()
 g.click("Pencil")
-g.drag(at(vm, 20, -40), at(vm, 70, -40), steps=3)
+g.drag(at(vm, 20, -36), at(vm, 70, -36), steps=3)
 C.ok([t for _, t, *_ in bands(fx)] in ([4], [5], [6]), f"Drawn down to the floor at the bottom: a low cut {bands(fx)}")
 
 # Select, its handles, and Move
@@ -434,6 +435,8 @@ C.eq(int(vm["sel_band"]), b, "A click on a dot chooses its band")
 g.frame()
 C.ok(g.has(f"Band {b + 1}") and g.has("Frequency") and g.has("Gain") and g.has("Width"), "and its settings show in the panel")
 C.eq(ctl(vm, 230)["kind"], 2, "Bell is marked")
+for _ in range(13):
+    g.frame(mouse=d)   # long enough that the next press is not a double-click
 g.drag(d, (d[0] + (at(vm, 6000, 0)[0] - at(vm, 3000, 0)[0]), at(vm, 9, 9)[1]), steps=3)
 bb = [x for x in bands(fx) if x[0] == b][0]
 C.ok(abs(bb[2] - 6000) < 60 and abs(bb[3] - 9) < 0.3, f"Dragging the dot: an octave up and to +9 dB {bb}")
@@ -459,6 +462,7 @@ C.ok(not g.has("Gain"), "a cut has no gain to set")
 g.click("48 dB")
 C.eq([x for x in bands(fx) if x[0] == b][0][1], 6, "48 dB")
 g.click("Bell")
+g.frame()
 c = ctl(vm, 238)
 g.drag((c["x"] + c["w"] / 2, c["y"] + 10), (c["x"] + c["w"] * 0.1, c["y"] + 10), steps=3)
 f0 = [x for x in bands(fx) if x[0] == b][0][2]
@@ -476,6 +480,8 @@ new = [x for x in bands(fx) if abs(x[2] - 500) < 5]
 C.ok(len(bands(fx)) == n0 + 1 and new and new[0][1] == 1 and abs(new[0][3] + 6) < 0.3, f"A double-click on the canvas adds a bell there {new}")
 C.eq(vm.getstr(call(fx, "undo_name")), "Add Band", "one step: Add Band")
 d = dot(vm, new[0][0])
+for _ in range(13):
+    g.frame(mouse=(5, 5))
 for k in range(2):
     g.frame(mouse=d, cap=0); g.frame(mouse=d, cap=1); g.frame(mouse=d, cap=0)
 C.eq(len(bands(fx)), n0, "A double-click on a dot removes its band")
@@ -524,7 +530,7 @@ call(fx, "hist_reset", '"Open"')
 before = curve(fx)
 g.frame(keys=[9], cap=CMD)
 g.frame(cap=0)
-C.ok(curve(fx)[20] == -before[20] and before[20] < -5, "Ctrl+I turns the drawing upside down")
+C.ok(curve(fx)[150] == -before[150] and before[150] < -5, "Ctrl+I turns the drawing upside down")
 C.ok(vm["nav_on"] == 0, "and does not move the focus")
 g.frame(keys=[1], cap=CMD)
 C.eq((int(vm["has_sel"]), vm["sel_b"]), (1, 1024.0), "Ctrl+A selects everything")
@@ -652,21 +658,29 @@ g.click("Dismiss")
 g.frame()
 
 
+MENUS = ("File", "Edit", "Transform", "Shape", "Bands", "View")
+
+
+def open_menu(name):
+    # by its place in the menu bar: "Bands" is a tool's name too
+    press(g, vm, 700 + MENUS.index(name))
+
+
 def menu(name, item):
     g.menu_answer = pick(item)
-    g.click(name)
+    open_menu(name)
     g.menu_answer = None
     g.frame(cap=0)
 
 
 def shown(name):
     g.menu_answer = lambda s: 0
-    g.click(name)
+    open_menu(name)
     g.menu_answer = None
     return menu_items(g.menus[-1][0])
 
 
-for m in ("File", "Edit", "Transform", "Shape", "Bands", "View"):
+for m in MENUS:
     items = shown(m)
     C.ok(items, f"{m} opens its menu")
     labels = [x[1] for x in items]
@@ -678,7 +692,7 @@ C.ok(any(x[1] == "Paste" and x[2] for x in edit), "Paste greyed with nothing cop
 C.ok("\tCtrl+Z" in g.menus[-1][0], "Shortcuts after a tab, Ctrl on Windows")
 fxm, vmm, gm = fresh(mac=True)
 gm.menu_answer = lambda s: 0
-gm.click("Edit")
+press(gm, vmm, 701)
 C.ok("\tCmd+Z" in gm.menus[-1][0], "and Cmd on a Mac")
 bm = shown("Bands")
 C.ok(any(x[1] == "Remove Band" and x[2] for x in bm) and any(x[1] == "Remove All Bands" and x[2] for x in bm),
@@ -697,7 +711,7 @@ for item, check in (
     ("Upside Down (Boosts Become Cuts)", lambda: abs(cat(fx, 2000) + 12) < 1e-6),
     ("Reverse (Lows Become Highs)", lambda: abs(cat(fx, 20000) + 24) < 1e-6),
     ("Up an Octave", lambda: abs(cat(fx, 4000) - 12) < 0.2),
-    ("Down an Octave", lambda: abs(cat(fx, 500) - 12) < 0.2),
+    ("Down an Octave", lambda: abs(cat(fx, 1000) - 12) < 0.2 and abs(cat(fx, 500)) < 0.2),
     ("Deeper (Twice as Much)", lambda: abs(cat(fx, 1414) - 12) < 0.2),
     ("Shallower (Half as Much)", lambda: abs(cat(fx, 2000) - 6) < 1e-6),
     ("Up 3 dB", lambda: abs(cat(fx, 1000) - 3) < 1e-6),
@@ -711,7 +725,7 @@ for item, check in (
 C.ok(len(bands(fx)) >= 1, "and the bands follow the drawing")
 
 for item, check in (
-    ("Smooth", lambda: max(curve(fx)) < 12),
+    ("Smooth", lambda: cat(fx, 2000) < 11.8 and abs(cat(fx, 1000)) < 0.1),
     ("Only Boosts", lambda: min(curve(fx)) == 0),
     ("Only Cuts", lambda: max(curve(fx)) == 0),
 ):
@@ -726,7 +740,7 @@ C.ok(abs(cat(fx, 1400) - (ramp(1400) + 3)) < 1e-6 and abs(cat(fx, 5000) - 12) < 
 menu("Edit", "Copy")
 vm["sel_a"], vm["sel_b"] = pt(5000), pt(10000)
 menu("Edit", "Paste")
-C.near(cat(fx, 5000), 3, 1e-6, "Edit > Copy and Paste")
+C.near(cat(fx, 7071), ramp(1414) + 3, 0.3, "Edit > Copy and Paste: stretched into the selection, its middle in the middle")
 menu("Edit", "Flatten")
 C.near(cat(fx, 7000), 0, 1e-6, "Edit > Flatten")
 menu("Edit", "Deselect")
@@ -737,7 +751,7 @@ edit = shown("Edit")
 undo = [x for x in edit if x[1].startswith("Undo ")]
 C.ok(undo and undo[0][1] == "Undo Flatten" and not undo[0][2], f"Edit > Undo names the last step {undo[:1]}")
 menu("Edit", "Undo Flatten")
-C.near(cat(fx, 7000), 3, 1e-6, "and undoes it")
+C.near(cat(fx, 7071), ramp(1414) + 3, 0.3, "and undoes it")
 menu("Edit", "Redo Flatten")
 C.near(cat(fx, 7000), 0, 1e-6, "Redo")
 

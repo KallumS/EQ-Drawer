@@ -89,12 +89,12 @@ worst = 0
 for f0 in (50, 200, 1000, 3000, 8000):
     for g in (-12, -6, 6, 12):
         worst = max(worst, stray(2, f0, g, 0.707))
-C.ok(worst < 0.3, f"every low shelf, 50 Hz to 8 kHz ({worst:.2f} dB at most)")
+C.ok(worst < 0.2, f"every low shelf, 50 Hz to 8 kHz ({worst:.2f} dB at most)")
 worst = 0
 for f0 in (50, 200, 1000, 3000, 6000):
     for g in (-12, -6, 6, 12):
         worst = max(worst, stray(3, f0, g, 0.707))
-C.ok(worst < 0.6, f"every high shelf, 50 Hz to 6 kHz ({worst:.2f} dB at most)")
+C.ok(worst < 0.2, f"every high shelf, 50 Hz to 6 kHz ({worst:.2f} dB at most)")
 worst = max(stray(t, f0, 0, 0.707) for t in (4, 5, 6, 7, 8, 9) for f0 in (30, 100, 1000, 5000, 12000))
 C.ok(worst < 1.7, f"every cut, 30 Hz to 12 kHz, keeps its shape where it is less than 24 dB down ({worst:.2f} dB at most)")
 

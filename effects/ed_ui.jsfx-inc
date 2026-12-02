@@ -1348,15 +1348,20 @@ function top_bar(x, y, r) local(b)
 // --------------------------------------------------------------------------
 // The menu bar and the message
 
-function menu_bar() local(x, k, w, lab, a, h, over)
+function menu_name(k) ( k == 0 ? "File" : k == 1 ? "Edit" : k == 2 ? "Transform" : k == 3 ? "Shape" : k == 4 ? "Bands" : "View"; );
+
+function menu_bar() local(x, k, w, lab, a, h, over, pad, all)
 (
   h = px(28);
   hexset(C_BAR); gfx_rect(0, 0, gfx_w, h);
+  // the six titles' room: less round each in a narrow window, so all fit
+  all = 0; k = 0; while (k < 6) ( all += tw(menu_name(k)); k += 1; );
+  pad = clamp(floor((gfx_w - px(16) - all) / 6), px(6), px(20));
   x = px(8);
   k = 0;
   while (k < 6) (
-    lab = k == 0 ? "File" : k == 1 ? "Edit" : k == 2 ? "Transform" : k == 3 ? "Shape" : k == 4 ? "Bands" : "View";
-    w = tw(lab) + px(20);
+    lab = menu_name(k);
+    w = tw(lab) + pad;
     over = hot(700 + k, x, 0, w, h);
     over ? hover_now = 700 + k;
     over ? ( hexset(C_RULE); gfx_rect(x, 0, w, h); );

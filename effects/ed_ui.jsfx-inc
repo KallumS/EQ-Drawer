@@ -115,18 +115,22 @@ function ui_welcome()
   say("Draw the EQ you want: higher is louder, lower is quieter, down to the floor cuts away. When you let go, EQ Drawer finds the bands that make it. Space switches between the EQ and the plain sound.", 0);
 );
 
+// x if it is a number from lo to hi, else d (a damaged project can hold
+// anything, NaN included, which clamp would pass on).
+function sane(x, lo, hi, d) ( x >= lo && x <= hi ? x : d; );
+
 // After a project or preset is opened.
 function ui_loaded() local(k, i)
 (
   ui_mem();
   ui_text != 1 && ui_text != 1.25 && ui_text != 1.5 && ui_text != 2 ? ui_text = 1;
-  tool = clamp(floor(tool), 0, TOOLN - 1);
-  bsize = clamp(bsize, 1, 200);
-  bstrength = clamp(bstrength, 1, 100);
-  lib_tab = clamp(floor(lib_tab), 0, 1);
+  tool = floor(sane(tool, 0, TOOLN - 1, T_PENCIL));
+  bsize = sane(bsize, 1, 200, 24);
+  bstrength = sane(bstrength, 1, 100, 60);
+  lib_tab = floor(sane(lib_tab, 0, 1, 0));
   show_spec = show_spec >= 0.5;
-  fit_max = clamp(floor(fit_max + 0.5), 1, NB);
-  i = 0; while (i < NPTS) ( CURVE[i] = clamp_db(CURVE[i]); i += 1; );
+  fit_max = floor(sane(fit_max, 1, NB, 8) + 0.5);
+  i = 0; while (i < NPTS) ( CURVE[i] = sane(CURVE[i], DBMIN, DBMAX, 0); i += 1; );
   k = 0; while (k < USERN) ( USERUSED[k] = USERUSED[k] >= 0.5; k += 1; );
   thumbs_built = 0;
   curve_dirty = 0;

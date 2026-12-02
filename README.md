@@ -28,8 +28,9 @@ grey mountain, what goes out as a line over it.
   0.7 dB, without oversampling. Every change glides over 10 ms, so drawing,
   dragging and automation never click.
 - **Linear**: every frequency keeps its timing - the bands' exact analog
-  shape as one long filter. It delays the sound by 96 ms, which REAPER
-  makes up for.
+  shape as one long filter, 0.7 seconds long so even a narrow notch at
+  40 Hz keeps its depth. It delays the sound by about 0.4 seconds, which
+  REAPER makes up for on playback.
 - With no bands, what comes out is exactly what went in, bit for bit. A
   band at 0 dB isn't played at all. Bypass, once it has glided, is the
   plain sound exactly.
@@ -92,7 +93,7 @@ selected.
 | --- | --- |
 | **Amount** | How much of the boosts and cuts: 100% as drawn, 50% half, 200% twice. The low and high cuts stay. |
 | **Output** | The level of what comes out. |
-| **Natural / Linear** | No delay, or every frequency's timing kept (96 ms of delay, made up for by REAPER). |
+| **Natural / Linear** | No delay, or every frequency's timing kept (about 0.4 s of delay, made up for by REAPER). |
 | **Bypass** | The plain sound, to compare (Space). |
 
 All are REAPER sliders too, as is every band, so they can be automated.

@@ -36,6 +36,7 @@ house style, what Good Idea does.
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
+| `docs/EQ Drawer backup 021226.odt` | The first session's chat. |
 | `docs/decisions/` | Why things are the way they are. |
 | `docs/sessions/` | What happened in a session. |
 | `docs/HANDOVER.md` | The prompt to start a fresh session with. |
@@ -98,13 +99,14 @@ EEL2; the ones that bit here are first.
 | `USER` | 8192 | the user's 8, `USTRIDE` 1088 each: the drawing, then 48 band values |
 | `GRID` | 17408 | the fit: `GF GP1 GT GW GR GTMP GZERO` (256 each), `BR` (12 × 256), `FT FF FG FQ FP`, steps `SF SG SQ`, scratch sections `DSC`, set-asides `GTMP2 FSAVE GSAVE BSAVE` (to 26624) |
 | `SECT` | 26624 | 48 sections, `SECW` 40 each; then `BLAST`, `ACTL`, `CHK`, `GNEED` |
-| `INL` … `OUTR` | 32768 | Linear's input pieces and output |
-| `FIR` | 40960 | Linear's filter |
+| `INL` … `OUTR` | 32768 | Linear's input pieces and output, 2048 apart |
 | `HIST` | 65536 | the history ring, 64 steps, `HSTRIDE` 1088 each (drawing and bands) |
-| `RING`, `WORK`, `ANA`, `FDL`, `HSET`, `DES` | 196608 … | the spectrum's ring; Linear's block, its spectra, the two sets of pieces, designing |
+| `RING`, `WORK`, `ANA` | 196608, 262144, 327680 | the spectrum's ring; Linear's block and its two sums (`ACC`, `ACC2`); the spectrum's fft |
 | `UIMEM` | 786432 | the window's: `CTL`, `CTLP`, `MENUACT`, `BLINE` |
+| `FDL`, `HSET` | 1048576, 1179648 | Linear's last 16 blocks' spectra; its two sets of pieces, `HSTEP` (131072) apart |
+| `DES`, `FIR` | 1441792, 1507328 | designing (one 65536 block, for the fft); the filter |
 
-`options:maxmem=1048576`.
+`options:maxmem=2097152`.
 
 ## The bands
 
@@ -160,9 +162,11 @@ becomes the bands' shape (`done_bands` → `curve_from_resp`).
   is let go (`dsp_tidy`). Output and Bypass glide too. No sections, Output
   0 dB, not bypassed: the samples are not touched.
 - **Linear**: Filter Drawer's engine with the analog total (`want_db`),
-  Output inside the FIR, Bypass a click; `FIRLEN` 4096/8192/16384 by rate;
-  delay `PART + FIRLEN/2` given to `pdc_delay`; designs at most every
-  other piece, crossfaded over one.
+  Output inside the FIR, Bypass a click; `FIRLEN` 32768 at 44.1 kHz and
+  up, 16384 below (designed with an fft of `ND` = `FIRLEN`, REAPER's
+  largest), a Tukey taper on the outer tenth each end (0005: Blackman
+  smeared low bands); delay `PART + FIRLEN/2` (384 ms at 48 kHz) given to
+  `pdc_delay`; designs at most every other piece, crossfaded over one.
 - Switching mode clears the other engine's state.
 
 ## The window
@@ -195,7 +199,7 @@ EQ_DRAWER_SAY=1 python3 tests/test_bands.py    # passing checks too
 | --- | --- |
 | `test_curve.py` | Points and frequencies; every edit and brush by what it promises. |
 | `test_bands.py` | The analog shapes (bells, shelves, cut slopes); Natural's designs against them (bells within 0.7 dB to 20 kHz, shelves 0.1, never worse than bilinear, cuts the boost inverted); the canvas is what plays; the fit on fifteen drawings (a hump, a tilt, a smile, walls, Telephone with and without a hump, a slope, a wave, a vowel, a notch, a small change, a hump rubbed out, Air in both modes, 24 kHz); sliders and REAPER being told; history; the library; thumbnails. |
-| `test_dsp.py` | Natural: no delay, exact when flat, heard = canvas, analog shape to 20 kHz, cuts, glides (on, off, type change, automation sweep), Amount, Output, Bypass. Linear: the delay, exact when flat, the analog shape, symmetric, Output, a steep cut's depth, a 15 kHz bell at 48 kHz, the crossfade (no change of slope), throttled designs. Switching; the sample rate; what a project keeps; nonsense; the spectrum. |
+| `test_dsp.py` | Natural: no delay, exact when flat, heard = canvas, analog shape to 20 kHz, cuts, glides (on, off, type change, automation sweep), Amount, Output, Bypass. Linear: the delay, exact when flat, the analog shape, symmetric, Output, a steep cut's depth, a notch at 40 Hz and a cut at 25 Hz, a band ringing longer than the filter leaving the rest clean, a 15 kHz bell at 48 kHz, the crossfade (no change of slope), throttled designs. Switching; the sample rate; what a project keeps; nonsense; the spectrum. |
 | `test_ui.py` | Apple's HIG on every state (the band panel too) at 100-200% and three sizes; the canvas's words and lines; every tool, a stroke becoming bands, undo of both, the floor making a cut; the Bands tool (status, choose, drag, wheel, panel, slopes, Frequency slider, Remove, double-clicks, Delete, twelve in use, Esc); keys; Tab; text size; REAPER's sliders; Linear refitting; the Bands slider; every menu; the library and Mine; the words. |
 
 **Prove a test bites** (`tools/bite.sh "what" test_x.py "r(path, old,
@@ -232,6 +236,10 @@ Audio Drawer's and Filter Drawer's lessons hold. New here:
   special case for flat (the general design is already an exact click)
   and a design on switching mode (the buffers start silent either way)
   were removed.
+- **Inherited is not proved**: Filter Drawer's Linear (8192 samples, a
+  Blackman window) passed every test here until a missed sabotage led to
+  measuring a low notch: −7 dB of −20. Measure the borrowed parts against
+  what this product promises.
 - **Bilinear vs matched**: neither alone is good to 20 kHz without
   oversampling - matched fails for resonant shelves, bilinear squashes
   near Nyquist. Keeping the closer of the two, and fitting drawings as
@@ -241,7 +249,7 @@ Audio Drawer's and Filter Drawer's lessons hold. New here:
 **Not yet run in REAPER.** 1.0 has passed every test here, but no one has
 loaded it in REAPER yet. When the user does, what they report comes first.
 
-**Left open** (none asked for yet): oversampling (ruled out); a high shelf
+**Left open** (none asked for yet): oversampling (ruled out); Linear's 0.4 s delay (a shorter Linear, as a choice); the narrowest bands at 20 Hz in Linear; a high shelf
 above about 10 kHz in Natural can be a few dB off its analog shape at
 extreme settings (shown truthfully; Linear exact); mid/side or left/right
 apart; a dynamic EQ; a fit that tries a shelf against a bell a second

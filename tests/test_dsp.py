@@ -254,6 +254,15 @@ L, _ = impulse(fx, 20480)
 C.near(db_at(L, 40, 24000.0), want(fx, 40), 1.0, f"Linear, a −20 dB notch of Q 8 at 40 Hz: {db_at(L, 40, 24000.0):.1f} dB there")
 C.near(db_at(L, 20, 24000.0), want(fx, 20), 1.0, f"and a 48 dB cut at 25 Hz: {db_at(L, 20, 24000.0):.1f} dB at 20 Hz against {want(fx, 20):.1f}")
 
+# a band that rings longer than the filter: the taper keeps the rest clean
+fx, vm = fresh(24000.0)
+fx.set_slider(3, 1)
+set_band(fx, 0, 1, 20, 12, 18)
+settle(fx)
+L, _ = impulse(fx, 20480)
+far = max(abs(db_at(L, f, 24000.0) - want(fx, f)) for f in (300, 700, 1500, 3000, 7000))
+C.ok(far < 0.008, f"Linear, a Q 18 bell at 20 Hz: the rest of the range untouched ({far:.4f} dB at most)")
+
 fx48, vm48 = fresh()
 fx48.set_slider(3, 1)
 set_band(fx48, 0, 1, 15000, 9, 1)

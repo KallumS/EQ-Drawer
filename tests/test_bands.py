@@ -160,6 +160,14 @@ bs = fit(lambda f: -36 if f > 3500 else 0)
 C.ok(kinds(bs) == [9] and abs(math.log2(bs[0][2] / 3500)) < 1 / 6, f"and at 3.5 kHz, a high cut {bs}")
 bs = fit(lambda f: -36 if f < 300 or f > 3500 else 0)
 C.ok(kinds(bs) == [6, 9], f"Telephone, drawn: a low and a high cut, and nothing else {bs}")
+bs = fit(lambda f: -36 if f < 300 or f > 3500 else bell(f, 1500, 6, 0.5))
+C.ok(kinds(bs) == [1, 6, 9] and abs(math.log2(bs[1][2] / 1500)) < 0.1 and abs(bs[1][3] - 6) < 1,
+     f"Telephone with a hump at 1.5 kHz: the two cuts and one bell, no bells piled at the walls {bs}")
+bs = fit(lambda f: -36 if f < 100 else 4)
+C.ok(kinds(bs) == [3, 6], f"A wall at 100 Hz with the rest 4 dB up: a cut and a shelf {bs}")
+bs = fit(lambda f: -36 if f < 200 else -6 + bell(f, 300, 8, 0.3))
+C.ok(len(bs) <= 3 and 6 in kinds(bs) and vm["fit_rms"] < 0.8 and all(abs(g) <= 9 for _, _, _, g, _ in bs),
+     f"A wall with a hump right beside it: the cut's corner leaves the hump alone {bs} ({vm['fit_rms']:.2f} dB)")
 bs = fit(lambda f: max(-36, min(0, -24 * math.log2(100 / f))))
 C.ok(kinds(bs) == [5] and abs(math.log2(bs[0][2] / 100)) < 0.35,
      f"A slope of 24 dB an octave down to the floor: a 24 dB low cut {bs}")
@@ -168,6 +176,9 @@ bs = fit(lambda f: 6 * math.sin(math.log2(f / 20) * 2))
 C.ok(vm["fit_rms"] < 0.5 and len(bs) <= 8, f"A wave across the whole range: within half a dB with 8 bands or fewer ({vm['fit_rms']:.2f}, {len(bs)})")
 C.ok(all(q <= 8.0001 for _, t, _, _, q in bs if t == 1) and all(abs(g) <= 9.01 for _, _, _, g, _ in bs),
      "the fit's bells no narrower than Q 8, and no taller than the drawing reaches")
+
+bs = fit(lambda f: bell(f, 2000, -20, 0.04))
+C.ok(bs and all(q <= 8.0001 for _, t, _, _, q in bs if t == 1), f"A very narrow notch: the fit's bell no narrower than Q 8 {bs}")
 
 vowel = lambda f: -6 + bell(f, 800, 12, 0.3) + bell(f, 1150, 9, 0.25) + bell(f, 2900, 8, 0.2)
 bs = fit(vowel)
@@ -186,6 +197,14 @@ call(fx, "fit_run", 0, 12)
 bs1 = bands(fx)
 C.ok([b for b, *_ in bs0] == [b for b, *_ in bs1] and all(abs(math.log2(a[2] / b[2])) < 0.25 for a, b in zip(bs0, bs1)),
      f"A small change: the same bands, nudged {bs0} -> {bs1}")
+
+# a hump rubbed out: its band goes
+bs0 = fit(lambda f: bell(f, 200, 6, 0.4) + bell(f, 3000, -6, 0.4))
+set_curve(fx, lambda f: bell(f, 200, 6, 0.4))
+call(fx, "fit_run", 0, 12)
+bs1 = bands(fx)
+C.ok(len(bs0) == 2 and len(bs1) == 1 and abs(math.log2(bs1[0][2] / 200)) < 0.2,
+     f"A hump rubbed out of the drawing: its band is let go, the other kept {bs0} -> {bs1}")
 
 # Natural fits what is heard; Linear the analog shape
 air = lambda f: 8 * (f / 12000) ** 2 / (1 + (f / 12000) ** 2)

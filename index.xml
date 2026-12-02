@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ReaPack index for EQ Drawer.
+
+  Add this repository in REAPER with Extensions > ReaPack > Import repositories,
+  pasting the raw URL of this file on the default branch:
+
+    https://raw.githubusercontent.com/KallumS/EQ-Drawer/main/index.xml
+
+  That URL only resolves once this file is on the default branch.
+
+  Each <source> is pinned to a commit rather than a branch, so an installed
+  version is the exact set of files that was tested and cannot change
+  underneath anyone. Publishing a new version means adding a <version> block
+  with a fresh commit hash - never editing an existing one.
+
+  The five files are one package and install into one folder, because the
+  effect imports the other four from beside itself.
+
+  ReaPack keys an installed package by its NAME, so renaming the effect is
+  not an upgrade. Rename sparingly.
+-->
+<index version="1" name="EQ Drawer">
+  <category name="EQ">
+
+    <reapack name="EQ Drawer.jsfx" type="effect" desc="EQ Drawer">
+    </reapack>
+
+  </category>
+</index>

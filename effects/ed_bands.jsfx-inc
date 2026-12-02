@@ -377,8 +377,13 @@ function fit_tables() local(j, u, i, s, n, w, k, d)
     j -= 1;
   );
   // the fit's bells stay within the drawing's own reach
-  fit_top = 3; j = 0;
-  while (j < GN) ( GW[j] && GT[j] > DBFLOOR ? fit_top = max(fit_top, abs(GT[j]) + 3); j += 1; );
+  // up as far as the drawing goes up, down as far as it goes down (off
+  // the floor and away from a wall's knee), and 3 dB more
+  fit_up = 3; fit_down = 3; j = 0;
+  while (j < GN) (
+    GW[j] >= 0.99 && GT[j] > DBFLOOR ? ( fit_up = max(fit_up, GT[j] + 3); fit_down = max(fit_down, -GT[j] + 3); );
+    j += 1;
+  );
   w = 0; j = 0; while (j < GN) ( w += GW[j]; j += 1; );
   fit_wsum = max(1, w);
 );
@@ -432,7 +437,7 @@ function fit_put(b, cand) local(j, bb)
 // Band b as (t, f, g, q), if that brings the total closer.
 function fit_try(b, t, f, g, q) local(e, c)
 (
-  f = clamp(f, FLO, FHI); g = clamp(g, -min(fit_top, -DBMIN), min(fit_top, DBMAX));
+  f = clamp(f, FLO, FHI); g = clamp(g, -min(fit_down, -DBMIN), min(fit_up, DBMAX));
   q = clamp(q, 0.1, t == 1 ? FIT_QMAX : 2);
   fit_grid(t, f, g, q, GTMP);
   c = fit_cost(t, g, q);
@@ -504,20 +509,29 @@ function fit_start(b, t, f, g, q)
 );
 
 // A cut where the drawing lies on the floor at an end: its corner where
-// the drawing comes up to -3 dB, its slope from how quickly it rises.
-function fit_cut(high) local(b, j, j3, j24, gpo, slope, t)
+// the drawing, coming off the floor, comes within 3 dB of the level where
+// its rise levels off; its slope 12, 24 or 48 dB from how quickly it
+// rises. Refining moves the corner from there.
+function fit_cut(high) local(b, j, d, jw, L, j3, j24, gpo, slope, t, k)
 (
   gpo = (GN - 1) / (log(FHI / FLO) / log(2));
-  j3 = -1; j24 = -1;
-  high ? (
-    j = GN - 1;
-    while (j >= 0 && j3 < 0) ( j24 < 0 && GT[j] > -24 ? j24 = j; GT[j] >= -3 ? j3 = j; j -= 1; );
-  ) : (
-    j = 0;
-    while (j < GN && j3 < 0) ( j24 < 0 && GT[j] > -24 ? j24 = j; GT[j] >= -3 ? j3 = j; j += 1; );
-  );
+  d = high ? -1 : 1;
+  j = high ? GN - 1 : 0;
+  while (j >= 0 && j < GN && GT[j] <= DBFLOOR) ( j += d; );
+  jw = j;
   b = fit_free();
-  j3 >= 0 && b >= 0 ? (
+  jw >= 0 && jw < GN && b >= 0 ? (
+    // the level where the rise levels off (less than half a dB more over
+    // the next twelfth of an octave)
+    k = max(1, floor(gpo / 12));
+    j = jw;
+    while (j + d * k >= 0 && j + d * k < GN && GT[j + d * k] > GT[j] + 0.5) ( j += d; );
+    L = GT[j];
+    j3 = jw;
+    while (j3 >= 0 && j3 < GN && GT[j3] < L - 3) ( j3 += d; );
+    j3 = clamp(j3, 0, GN - 1);
+    j24 = jw;
+    while (j24 != j3 && GT[j24] <= L - 24) ( j24 += d; );
     slope = 21 / max(0.05, abs(j3 - j24) / gpo);
     t = slope >= 36 ? 2 : slope >= 18 ? 1 : 0;
     fit_start(b, (high ? 7 : 4) + t, GF[j3], 0, 0.707);
@@ -527,7 +541,7 @@ function fit_cut(high) local(b, j, j3, j24, gpo, slope, t)
 
 // One more band where the drawing is furthest from the total. Returns 1
 // if one was added.
-function fit_add() local(j, e, em, jm, jl, jr, sgn, b, gpo, bw, q, added)
+function fit_add() local(j, e, em, emw, jm, jl, jr, sgn, b, gpo, bw, q, added)
 (
   added = 0;
   fit_count() < fit_max && fit_rms_of(fit_e - fit_pen) > FIT_TOL ? (
@@ -535,16 +549,17 @@ function fit_add() local(j, e, em, jm, jl, jr, sgn, b, gpo, bw, q, added)
     GT[GN - 1] <= DBFLOOR && GW[GN - 1] && GR[GN - 1] > FLOOR_OK && !fit_has(7, 9) ? ( added = fit_cut(1); ) : (
       // the largest difference, and how far it reaches either side at
       // half its size
-      em = 0; jm = -1; j = 0;
+      em = 0; emw = 0; jm = -1; j = 0;
       while (j < GN) (
         e = GT[j] - GR[j];
         GT[j] <= DBFLOOR ? e = min(0, GNEED[j] - GR[j]);
-        GW[j] && abs(e) > abs(em) ? ( em = e; jm = j; );
+        // the largest as it counts (a wall's knee counts for little)
+        GW[j] * abs(e) > emw ? ( em = e; emw = GW[j] * abs(e); jm = j; );
         GTMP[j] = GW[j] ? e : 0;
         j += 1;
       );
       b = fit_free();
-      abs(em) >= 0.5 && b >= 0 ? (
+      emw >= 0.5 && b >= 0 ? (
         sgn = em > 0 ? 1 : -1;
         jl = jm; while (jl > 0 && sgn * GTMP[jl - 1] > 0.5 * abs(em)) ( jl -= 1; );
         jr = jm; while (jr < GN - 1 && sgn * GTMP[jr + 1] > 0.5 * abs(em)) ( jr += 1; );

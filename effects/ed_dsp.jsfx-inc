@@ -245,8 +245,8 @@ function design_run(hs) local(k, f, m, n, d, g, base, w, half, p)
     FIR[n] = DES[2 * d] / ND * w * g;
     n += 1;
   );
-  // flat: exactly a click, so the sound comes through untouched
-  bands_count() == 0 || slider4 >= 0.5 ? ( memset(FIR, 0, FIRLEN); FIR[FIRLEN / 2] = g; );
+  // (flat or bypassed, every gain is 1, so this is exactly a click: the
+  // sound comes through untouched, only later - tested)
   base = HSET + hs * 65536;
   p = 0;
   while (p < KPART) (
@@ -343,7 +343,9 @@ function dsp_block()
     lin_on = linear();
     memset(INL, 0, 6144); memset(FDL, 0, 65536);
     ipos = 0; fslot = 0; xf_on = 0;
-    lin_on ? design_now();
+    // (Linear's first filter is made by the usual path: its buffers start
+    // silent, so the first PART + FIRLEN/2 samples are silence either way)
+    design_req = 1; since_design = 2 * PART;
     dsp_redo = 1; coef_req = 1;
     memset(SECT, 0, 4 * NB * SECW); memset(BLAST, 0, 4 * NB);
     act_n = 0;

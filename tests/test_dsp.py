@@ -229,6 +229,20 @@ C.near(vm.mem[int(vm["RESP"]) + k], db_at(L, call(fx, "pt_freq", k), 24000.0), 0
 Lr, Rr = impulse(fx, 12288, right=True)
 C.ok(np.max(np.abs(L - Rr)) < 1e-12 and np.max(np.abs(R)) < 1e-12, "Left and right alike, and apart")
 
+fx.set_slider(2, -6)
+settle(fx)
+L2, _ = impulse(fx, 12288)
+C.near(db_at(L2, 1000, 24000.0) - db_at(L, 1000, 24000.0), -6, 0.01, "Output in Linear: −6 dB")
+
+# a steep cut's far side stays deep: the window does that
+fx, vm = fresh(24000.0)
+fx.set_slider(3, 1)
+set_band(fx, 0, 6, 500, 0, 0.707)
+settle(fx)
+L, _ = impulse(fx, 12288)
+C.ok(all(db_at(L, f, 24000.0) < -60 for f in (60, 100, 150, 200)),
+     f"Linear, a 48 dB cut at 500 Hz: more than 60 dB down from 200 Hz under it ({max(db_at(L, f, 24000.0) for f in (60, 100, 150, 200)):.1f})")
+
 fx48, vm48 = fresh()
 fx48.set_slider(3, 1)
 set_band(fx48, 0, 1, 15000, 9, 1)
@@ -246,7 +260,11 @@ y = tone(1000, 12000, sr=24000.0)
 run(fx, y[:4000])
 set_band(fx, 0, 1, 1000, -30, 4)
 L, _ = run(fx, y[4000:])
-C.ok(np.max(np.abs(np.diff(L))) < 2 * math.pi * 1000 / 24000 * 0.5 * 1.05, "Linear: a change crossfades in, no click")
+# a click is a sudden change of slope: a sine's second difference is at
+# most its amplitude times w^2; a jump from one filter to the other breaks it
+w = 2 * math.pi * 1000 / 24000
+C.ok(np.max(np.abs(np.diff(L, 2))) < 0.5 * w * w * 1.2,
+     f"Linear: a change crossfades in, no click ({np.max(np.abs(np.diff(L, 2))):.4f} against {0.5 * w * w:.4f})")
 C.ok(np.max(np.abs(L[-1000:])) < 0.03, "and the new filter plays")
 
 # designs only when asked, at most every other piece

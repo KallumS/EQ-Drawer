@@ -790,6 +790,9 @@ g.click("Dismiss")
 g.frame()
 LIBN = int(vm["LIBN"])
 lnames = [vm.getstr(int(vm["S_LIBNAME"]) + k) for k in range(LIBN)]
+c = ctl(vm, 400 + lnames.index("Air"))
+th = [op for op in g.ops if op[0] == "line" and c["x"] <= op[1] <= c["x"] + c["w"] and c["y"] <= op[2] <= c["y"] + 40]
+C.ok(th and th[0][2] - th[-1][2] >= 3, f"A thumbnail shows a gentle EQ's shape: Air's 4 dB shelf rises {th[0][2] - th[-1][2]:.1f} px of 32")
 for k, name in enumerate(lnames):
     if not any(x["id"] == 400 + k for x in controls(vm)):
         lib = [x for x in controls(vm) if 400 <= x["id"] < 400 + LIBN][0]

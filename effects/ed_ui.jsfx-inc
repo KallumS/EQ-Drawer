@@ -1053,12 +1053,13 @@ function thumbs_update() local(k)
   );
 );
 
-// A thumbnail shows +18 to -36 dB, so gentle curves still show their shape.
+// A thumbnail shows +12 to -24 dB, so a gentle EQ still shows its shape (a
+// cut runs off the bottom).
 function thumb_draw(id, x, y, w, h, chosen) local(p, base, xx, yy, pxx, pyy, top, span)
 (
   hexset(C_ROLL); gfx_rect(x, y, w, h);
   top = y + px(4); span = h - px(8);
-  hexset(C_BEAT); gfx_rect(x + 1, floor(top + 18 / 54 * span), w - 2, 1);
+  hexset(C_BEAT); gfx_rect(x + 1, floor(top + 12 / 36 * span), w - 2, 1);
   hexset(chosen ? C_ACCENT : C_RULE); gfx_rect(x, y, w, h, 0);
   chosen ? gfx_rect(x + 1, y + 1, w - 2, h - 2, 0);
   base = THUMBS + THUMBN * id;
@@ -1066,7 +1067,7 @@ function thumb_draw(id, x, y, w, h, chosen) local(p, base, xx, yy, pxx, pyy, top
   p = 0;
   while (p < THUMBN) (
     xx = x + px(3) + p * (w - px(6)) / (THUMBN - 1);
-    yy = top + (18 - clamp(base[p], -36, 18)) / 54 * span;
+    yy = top + (12 - clamp(base[p], -24, 12)) / 36 * span;
     p > 0 ? gfx_line(pxx, pyy, xx, yy, 0);
     pxx = xx; pyy = yy;
     p += 1;

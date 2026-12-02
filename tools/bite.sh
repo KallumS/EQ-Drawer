@@ -8,7 +8,7 @@
 # the first `old` in `path` with `new` (and fails if `old` is not there):
 #
 #   tools/bite.sh "pencil skips its last point" test_curve.py \
-#     "r('effects/fd_curve.jsfx-inc', 'while (i <= b) (\n    t = abs', 'while (i < b) (\n    t = abs')"
+#     "r('effects/ed_curve.jsfx-inc', 'while (i <= b) (\n    t = abs', 'while (i < b) (\n    t = abs')"
 #
 # Prints BIT (and the first failures), MISSED, or DID NOT APPLY. A MISSED
 # is either a gap in the tests or a sabotage that changed nothing - check

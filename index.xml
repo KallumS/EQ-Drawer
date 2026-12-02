@@ -24,6 +24,14 @@
   <category name="EQ">
 
     <reapack name="EQ Drawer.jsfx" type="effect" desc="EQ Drawer">
+      <version name="1.0" author="kallums" time="2026-12-02T23:00:00Z">
+        <changelog><![CDATA[First release. Draw an EQ: pencil in the curve you want - higher is louder, lower is quieter, down to the floor cuts away - and when you let go, EQ Drawer finds the bands that make it, as an engineer would set them: a hump becomes one bell, a smile a low shelf, a dip and a high shelf, a wall drawn down to the floor one steep cut. Up to twelve bands - bells, low and high shelves, low and high cuts of 12, 24 or 48 dB an octave - each four REAPER sliders you can automate, and each a dot on the canvas you can drag (the Bands tool, A), widen with the scroll wheel, add or remove with a double-click. Natural (no delay) keeps each band's true analog shape right up to 20 kHz without oversampling - a 9 dB bell at 15 kHz within 0.7 dB, where most digital EQs are nearly 5 dB out - and every change glides, so nothing clicks. Linear keeps every frequency's timing, with the bands' exact shape as a filter 0.7 s long (about 0.4 s of delay, which REAPER makes up for). No bands: the sound comes through exactly as it went in. Drawing tools like Photoshop's (Pencil, Brush, Line, Eraser, Smooth, Smudge, Boost, Cut, Move, Select), a live spectrum, Undo for every stroke and band move, and a library of 18 starting points (Low Cut, Air, Vocal, Kick, Telephone and more) plus eight of your own. Needs REAPER 7.]]></changelog>
+        <source main="main" file="EQ Drawer.jsfx">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/EQ%20Drawer.jsfx</source>
+        <source file="ed_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/ed_curve.jsfx-inc</source>
+        <source file="ed_bands.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/ed_bands.jsfx-inc</source>
+        <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/ed_dsp.jsfx-inc</source>
+        <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/ed_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>

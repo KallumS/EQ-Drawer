@@ -192,6 +192,25 @@ bs = fit(lambda f: 6 * math.sin(math.log2(f / 20) * 2))
 C.ok(len(bs) <= 3, f"Bands set to 3: the fit uses three at most ({len(bs)})")
 vm["fit_max"] = 8
 
+# A quick stroke (Kalibre's UAT, 3 December): its first points not drawn,
+# so a deep V at 21 Hz no band can make, then a lift, a dip about 1 kHz
+# and a lift at the top. 1.0 spent every band on the V and kept three; the
+# dip and the top were left as they were (2.3 dB from the drawing).
+import os
+quick = [float(l) for l in open(os.path.join(os.path.dirname(__file__), "data", "quick-smile.txt")) if not l.startswith("#")]
+bs = fit(quick)
+call(fx, "resp_update")
+
+
+def heard_at(fr):
+    k = round(math.log(fr / 20) / math.log(1000) * (N - 1))
+    return vm.mem[int(vm["RESP"]) + k] - quick[k]
+
+
+C.ok(all(abs(heard_at(fr)) < 1 for fr in (500, 700, 1000, 1500)), f"A quick smile: its dip about 1 kHz followed, within 1 dB {bs}")
+C.ok(all(abs(heard_at(fr)) < 1 for fr in (6000, 9000, 12000)), "and its lift at the top")
+C.ok(vm["fit_rms"] < 1.0, f"within 1 dB of the drawing on average, where 1.0 was 2.3 ({vm['fit_rms']:.2f})")
+
 # a small change to the drawing changes the bands a little
 bs0 = fit(lambda f: 6 / (1 + (f / 100) ** 2) + bell(f, 700, -4, 1) + bell(f, 4000, 5, 0.7))
 c = curve(fx)

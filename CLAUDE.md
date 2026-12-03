@@ -142,7 +142,11 @@ gives that far from the wall, down to `FLOOR_OK` −18).
 first where the floor reaches an end: `fit_cut`); `fit_refine` nudges every
 band's frequency, gain and width (pattern search, steps grow on success,
 halve on failure); `fit_prune` lets go of a band not worth `FIT_KEEP`
-(0.2 dB). Adding stops at `FIT_TOL` (0.5 dB) or `fit_max` bands. Bells
+(0.2 dB). Adding stops at `FIT_TOL` (0.5 dB) or `fit_max` bands. A band
+just added that brings the total less than `FIT_KEEP_ADD` (0.05 dB) closer
+is taken back at once and its stretch set aside (`GSKIP`), so the next
+one goes elsewhere: a jagged stretch no band can follow no longer takes
+every band (0011, Kalibre's UAT). Bells
 stay within `fit_up`/`fit_down` (how far the drawing goes, +3 dB) and
 under `FIT_QMAX` (8). Natural fits the digital filters (`fit_lin` 0),
 Linear the analog shape.
@@ -240,6 +244,10 @@ Audio Drawer's and Filter Drawer's lessons hold. New here:
   Blackman window) passed every test here until a missed sabotage led to
   measuring a low notch: −7 dB of −20. Measure the borrowed parts against
   what this product promises.
+- **The largest difference is not the best place for a band.** A quick
+  stroke's jagged V took every band in 1.0 while broad, easy differences
+  had none. Read where the bands go on drawings people really make: the
+  UAT's is kept in `tests/data/`.
 - **Bilinear vs matched**: neither alone is good to 20 kHz without
   oversampling - matched fails for resonant shelves, bilinear squashes
   near Nyquist. Keeping the closer of the two, and fitting drawings as

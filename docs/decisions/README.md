@@ -21,3 +21,4 @@ the standing rules; this holds the decisions behind them.
 | [0008](0008-filter-drawers-tools-and-a-bands-tool.md) | Filter Drawer's tools, and a Bands tool after Photoshop's Direct Selection |
 | [0009](0009-the-eq-in-the-accent.md) | The EQ takes the accent; the drawing and the dots take the ramp's greys |
 | [0010](0010-apples-hig-in-a-jsfx-window.md) | Apple's HIG and writing guidelines, as the family keeps them |
+| [0011](0011-a-band-that-hardly-helps-is-taken-back.md) | A band that hardly helps is taken back, and its stretch set aside |

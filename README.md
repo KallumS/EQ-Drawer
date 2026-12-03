@@ -41,7 +41,9 @@ Up to twelve, each a **Bell**, **Low Shelf**, **High Shelf**, **Low Cut**
 or **High Cut** (12, 24 or 48 dB an octave), and each four REAPER sliders -
 type, frequency, gain, width - so each can be automated. **Bands** (8 to
 start) sets how many the fit may use: fewer is broader and gentler, more
-follows every detail.
+follows every detail. Where a quick stroke leaves something no EQ band can make (a
+jagged edge), the fit doesn't spend its bands there: it moves on to what
+the bands can follow.
 
 With the **Bands** tool (A): drag a band's dot to move it in pitch and
 level; scroll over it to make it wider or narrower; double-click a dot to

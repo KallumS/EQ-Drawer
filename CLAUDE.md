@@ -32,7 +32,7 @@ house style, what Good Idea does.
 | `tests/gfx_mock.py` | `@gfx` drawn into a Pillow image; mouse, keys and menus driven by the tests. Audio Drawer's, unchanged. |
 | `tests/check.py` | `ok`, `eq`, `near`, `done`; `load`, `curve`, `set_curve`, `bands`, `set_band`, `call` (any script function by name). |
 | `tools/test.sh` | The case check, then every suite (about four minutes). |
-| `tools/case_check.py` | Finds a local whose name hides a global in all but case (EEL2 ignores case). |
+| `tools/case_check.py` | Finds a local whose name hides a global in all but case, and two globals spelt alike but for case (EEL2 ignores case). |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
@@ -54,7 +54,10 @@ EEL2; the ones that bit here are first.
   function: the first fit was nonsense because `fit_err_with` named a
   local `br` and read the band table through it. `tools/case_check.py`
   (run by `tools/test.sh`) lists any local that hides a name used in its
-  function. `FLOOR` was renamed `DBFLOOR` (it reads as `floor()`).
+  function, and since 1.0.2 two globals spelt alike but for case: the
+  bell cost `FIT_PEN` and the running total `fit_pen` were one name, so
+  the cost was always 0 from 1.0 to 1.0.1 (now `BELL_COST`). `FLOOR` was
+  renamed `DBFLOOR` (it reads as `floor()`).
 - **No exponents in numbers** (`1e-6` is a syntax error): write `10 ^ -6`.
   The interpreter refuses them; `check.call` passes numbers through
   variables for that reason.
@@ -134,7 +137,9 @@ EEL2; the ones that bit here are first.
 On `GN` = 256 points: the drawing `GT`, weights `GW` (0 above the Nyquist
 frequency; less deep down; little within a third of an octave of a wall),
 the total `GR` and each band's line `BR`. `fit_e` is the weighted sum of
-squares plus each band's cost (`FP`, `fit_cost`: tall narrow bells cost).
+squares plus each band's cost (`FP`, `fit_cost`, `BELL_COST`: a 21 dB bell
+of Q 8 costs as much as half a dB from the whole drawing; shelves and cuts
+nothing).
 On the floor, a point is right when at or below `GNEED` (what a 48 dB cut
 gives that far from the wall, down to `FLOOR_OK` −18).
 
@@ -224,7 +229,11 @@ a changelog in the musician's words; commit; push. Never edit a published
 Audio Drawer's and Filter Drawer's lessons hold. New here:
 
 - **Case.** See above: one hidden global made every fit wrong while each
-  band's response was right. The case check came out of it.
+  band's response was right. The case check came out of it. It checked
+  only locals, and two globals spelt alike hid in plain sight until
+  Kalibre's engine updater, which flags two spellings, pointed at them:
+  the bell cost had never worked. Check what a constant does, not only
+  that it is there.
 - **A fit close to the line is not a good EQ.** The first fit matched
   drawings to a tenth of a dB with piles of tall, narrow bells. Read the
   bands it chooses, not only its error: enough and no more (0006).

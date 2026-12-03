@@ -34,7 +34,10 @@ engineer would set, and not transparent.
   matters less than one at 0 dB (weight 6/depth, at least a fifth).
 - **Bells stay sensible**: no narrower than Q 8, no taller than the
   drawing reaches, and a tall narrow bell costs something (`fit_cost`),
-  so it must do a lot of good.
+  so it must do a lot of good. (From 1.0 to 1.0.1 it cost nothing: the
+  constant `FIT_PEN` and the running total `fit_pen` are one name in
+  EEL2, and the total was set to 0 at every fit. 1.0.2 names the constant
+  `BELL_COST`, and a test measures the cost.)
 - **Fitted as heard**: in Natural, against what the digital filters
   really do ([0004](0004-natural-matched-bands-no-delay.md)); in Linear,
   the analog shape. Nothing above the Nyquist frequency counts.

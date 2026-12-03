@@ -141,7 +141,7 @@ checks.
 
 ## Status
 
-Version 1.0. It has passed every check outside REAPER, but has not yet
+Version 1.0.2. It has passed every check outside REAPER, but has not yet
 been run inside REAPER: if anything doesn't load or behave as described
 here, that is the first thing to fix.
 

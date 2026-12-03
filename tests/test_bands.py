@@ -180,6 +180,14 @@ C.ok(vm["fit_rms"] < 0.5 and len(bs) <= 8, f"A wave across the whole range: with
 C.ok(all(q <= 8.0001 for _, t, _, _, q in bs if t == 1) and all(abs(g) <= 9.01 for _, _, _, g, _ in bs),
      "the fit's bells no narrower than Q 8, and no taller than the drawing reaches")
 
+# What a tall, narrow bell costs: as much as being half a dB further from
+# the whole drawing for 21 dB at Q 8 (0006). From 1.0 to 1.0.1 it cost
+# nothing: the constant and the fit's running total were one name in EEL2.
+cost = call(fx, "fit_rms_of", call(fx, "fit_cost", 1, 21, 8))
+C.near(cost, 0.5, 0.02, f"after a fit, a 21 dB bell of Q 8 costs about half a dB ({cost:.3f})")
+C.ok(call(fx, "fit_cost", 1, 9, 2) < call(fx, "fit_cost", 1, 9, 8), "a narrower bell costs more")
+C.eq(call(fx, "fit_cost", 3, 9, 0.707), 0, "a shelf costs nothing")
+
 bs = fit(lambda f: bell(f, 2000, -20, 0.04))
 C.ok(bs and all(q <= 8.0001 for _, t, _, _, q in bs if t == 1), f"A very narrow notch: the fit's bell no narrower than Q 8 {bs}")
 

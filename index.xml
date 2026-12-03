@@ -32,6 +32,14 @@
         <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/ed_dsp.jsfx-inc</source>
         <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/eaa49b233b66a5909915d6080d58594c61a7277e/effects/ed_ui.jsfx-inc</source>
       </version>
+      <version name="1.0.1" author="kallums" time="2026-12-03T13:30:00Z">
+        <changelog><![CDATA[Better fits for quick, rough drawings. Where a stroke leaves something no EQ band can make - a jagged edge, a sudden V where the pencil started - EQ Drawer used to spend every band there and end up with only a few, leaving the rest of your drawing unfollowed. Now a band that hardly helps is taken back at once and the next one goes where it makes a difference. A quickly drawn smile that kept 3 bands and stayed 2.3 dB from the drawing now gets 7 and comes within 0.7 dB, its dip and its top followed. Every other drawing fits as before.]]></changelog>
+        <source main="main" file="EQ Drawer.jsfx">https://raw.githubusercontent.com/KallumS/EQ-Drawer/f47c73fa1b4ae15aded9350dcf80b8ac0b8172f5/effects/EQ%20Drawer.jsfx</source>
+        <source file="ed_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/f47c73fa1b4ae15aded9350dcf80b8ac0b8172f5/effects/ed_curve.jsfx-inc</source>
+        <source file="ed_bands.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/f47c73fa1b4ae15aded9350dcf80b8ac0b8172f5/effects/ed_bands.jsfx-inc</source>
+        <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/f47c73fa1b4ae15aded9350dcf80b8ac0b8172f5/effects/ed_dsp.jsfx-inc</source>
+        <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/f47c73fa1b4ae15aded9350dcf80b8ac0b8172f5/effects/ed_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>

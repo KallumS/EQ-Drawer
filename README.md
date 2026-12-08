@@ -136,15 +136,17 @@ house style of Good Idea, following Apple's Human Interface Guidelines.
 `CLAUDE.md` explains the code; `docs/decisions/` why it is the way it is.
 
 The tests run the real effect outside REAPER, in the family's EEL2
-interpreter: `tools/test.sh` (Python 3 with numpy and Pillow), about 760
+interpreter: `tools/test.sh` (Python 3 with numpy and Pillow), about 770
 checks.
 
 ## Status
 
-Version 1.0.2. It has passed every check outside REAPER, but has not yet
-been run inside REAPER: if anything doesn't load or behave as described
-here, that is the first thing to fix.
+Version 1.0.2. It has passed every check outside REAPER, and has run in
+Kalibre (which plays it with REAPER's own EEL2), where a song made with
+all the Drawers found the fault 1.0.1 fixed. It has not yet been loaded
+in REAPER itself: if anything doesn't load or behave as described there,
+that is the first thing to fix.
 
 ## Licence
 
-GPL 3.0, as Good Idea.
+AGPL 3.0 (GNU Affero General Public License, version 3): see `LICENSE`.

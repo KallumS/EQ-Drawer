@@ -15,20 +15,23 @@ please explain everything in musical terms (what I'll hear, which
 frequencies), with numbers you've measured. I want it as transparent as
 possible, and no oversampling.
 
-Where we are: **version 1.0**, published in `index.xml` (on the branch
-`ccr-f4df5050-i9jux6` until I merge it). It is the sister of Audio Drawer
-and Filter Drawer (KallumS/Audio-Drawer, KallumS/Filter-Drawer), in the
-house style of my Good Idea repo (KallumS/Good-Idea), following Apple's
-HIG. It has passed every test outside REAPER but has **not been run in
-REAPER yet** - if I report what happens when I load it, start there. The
-first session's chat is in `docs/EQ Drawer backup 021226.odt`.
+Where we are: **version 1.0.2**, published in `index.xml` on `main`. It
+is the sister of Audio Drawer and Filter Drawer (KallumS/Audio-Drawer,
+KallumS/Filter-Drawer), in the house style of my Good Idea repo
+(KallumS/Good-Idea), following Apple's HIG. 1.0.1 (a quick, rough drawing
+gets its bands where they matter, 0011) and 1.0.2 (the cost of a tall,
+narrow bell works at last) came from playing it in my Kalibre app, which
+runs it with REAPER's own EEL2. It passes every test outside REAPER (769
+checks) but has **not been loaded in REAPER itself yet** - if I report what
+happens when I do, start there. The first session's chat (building 1.0)
+is in `docs/EQ Drawer backup 021226.odt`. It is AGPL 3.0.
 
 Before you change anything, please:
 
 1. Read `CLAUDE.md` all the way through - especially "EEL2, as REAPER
    reads it" (names ignore case!) and "What has been learned".
-2. Skim `docs/decisions/README.md` (0006 is how the fit reads a drawing)
-   and the latest session log in `docs/sessions/`.
+2. Skim `docs/decisions/README.md` (0006 and 0011 are how the fit reads
+   a drawing) and the latest session logs in `docs/sessions/`.
 3. Run `tools/test.sh` (Python 3 with numpy and Pillow, about four
    minutes) and confirm everything passes.
 

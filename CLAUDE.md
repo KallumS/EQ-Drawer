@@ -36,7 +36,7 @@ house style, what Good Idea does.
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
-| `docs/EQ Drawer backup 021226.odt` | The first session's chat. |
+| `docs/EQ Drawer backup 021226.odt` | The first session's chat (2-8 December 2026: 1.0, and these docs brought up to 1.0.2). |
 | `docs/decisions/` | Why things are the way they are. |
 | `docs/sessions/` | What happened in a session. |
 | `docs/HANDOVER.md` | The prompt to start a fresh session with. |
@@ -263,8 +263,11 @@ Audio Drawer's and Filter Drawer's lessons hold. New here:
   heard, is what made "transparent" true. A least-squares third design
   was tried and dropped: hardly better, often unstable.
 
-**Not yet run in REAPER.** 1.0 has passed every test here, but no one has
-loaded it in REAPER yet. When the user does, what they report comes first.
+**Not yet run in REAPER itself.** 1.0.2 passes every test here (769
+checks), and it has run in Kalibre, which compiles it with REAPER's own
+EEL2 (ysfx): that is where 1.0.1's and 1.0.2's faults were found. No one
+has loaded it in REAPER yet; when the user does, what they report comes
+first. LICENSE is AGPL 3.0 since 1.0.1's time (`0f54798`).
 
 **Left open** (none asked for yet): oversampling (ruled out); Linear's 0.4 s delay (a shorter Linear, as a choice); the narrowest bands at 20 Hz in Linear; a high shelf
 above about 10 kHz in Natural can be a few dB off its analog shape at

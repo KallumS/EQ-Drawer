@@ -24,7 +24,7 @@ narrow bell works at last) came from playing it in my Kalibre app, which
 runs it with REAPER's own EEL2. It passes every test outside REAPER (769
 checks) but has **not been loaded in REAPER itself yet** - if I report what
 happens when I do, start there. The first session's chat (building 1.0)
-is in `docs/EQ Drawer backup 021226.odt`. It is AGPL 3.0.
+is in `docs/EQ Drawer backup 021226.odt`. It is GPL 3.0 (AGPL 3.0 until 21 December).
 
 Before you change anything, please:
 

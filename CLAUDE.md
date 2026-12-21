@@ -267,7 +267,7 @@ Audio Drawer's and Filter Drawer's lessons hold. New here:
 checks), and it has run in Kalibre, which compiles it with REAPER's own
 EEL2 (ysfx): that is where 1.0.1's and 1.0.2's faults were found. No one
 has loaded it in REAPER yet; when the user does, what they report comes
-first. LICENSE is AGPL 3.0 since 1.0.1's time (`0f54798`).
+first. LICENSE is GPL 3.0 since 21 December (AGPL 3.0 from 1.0.1's time, `0f54798`).
 
 **Left open** (none asked for yet): oversampling (ruled out); Linear's 0.4 s delay (a shorter Linear, as a choice); the narrowest bands at 20 Hz in Linear; a high shelf
 above about 10 kHz in Natural can be a few dB off its analog shape at

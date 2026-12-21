@@ -149,4 +149,4 @@ that is the first thing to fix.
 
 ## Licence
 
-AGPL 3.0 (GNU Affero General Public License, version 3): see `LICENSE`.
+GPL 3.0 (GNU General Public License, version 3), as Good Idea and Kalibre: see `LICENSE`.

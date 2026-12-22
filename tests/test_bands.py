@@ -272,7 +272,7 @@ C.eq(bands(fx), [], "band_off: the band is Off")
 C.eq(int(fx.sliders[12]["default"]), 1000, "A band's frequency slider starts at 1 kHz")
 C.eq(fx.sliders[12]["shape"], "log", "and is shaped in pitch (log) for automation")
 C.eq(fx.sliders[11]["opts"][1:4], ["Bell", "Low Shelf", "High Shelf"], "Its type is named in REAPER")
-C.eq(len([n for n in fx.sliders if n >= 11]), 48, "12 bands, four sliders each")
+C.eq(len([n for n in fx.sliders if 11 <= n <= 58]), 48, "12 bands, four sliders each")
 
 # --------------------------------------------------------------------------
 # History: the drawing and the bands together

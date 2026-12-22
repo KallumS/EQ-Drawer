@@ -85,6 +85,12 @@ Photoshop's tools, with Photoshop's keys:
 - **Bands** - Fit Again (Cmd+F, Ctrl+F on Windows), Fewer Bands, More
   Bands, Remove Band, Remove All Bands.
 - **View** - Show Spectrum, and Text Size, 100% to 200%.
+- **View → Theme**: the window in any of Kalibre's eleven colour themes:
+  Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
+  Porcelain (the light one), Cobalt Flare, Emerald Glow, Ember Gold,
+  Frostbite, Copper Tide and Plum Gold.
+- What a click changes in the window passes from how it was to how it is,
+  instead of jumping. **Fades** in the same menu turns them off.
 
 Edits work on the selection, or on the whole drawing when nothing is
 selected.

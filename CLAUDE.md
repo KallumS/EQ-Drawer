@@ -274,3 +274,14 @@ above about 10 kHz in Natural can be a few dB off its analog shape at
 extreme settings (shown truthfully; Linear exact); mid/side or left/right
 apart; a dynamic EQ; a fit that tries a shelf against a bell a second
 time; the fit's time in REAPER; denormals in long silences.
+
+## Themes and fades
+
+The window is drawn in one of eleven themes, chosen in View → Theme (0012),
+and what a click changes fades. The `kt_…` functions hold both. Colours stay
+written in the house scheme and are turned as they're set, so **every new
+`gfx_set` or `gfx_r = …` goes through the function that ends with
+`kt_turn()`**. `kt_begin()` starts a frame and `kt_end()` ends it; images 126
+and 127 are theirs. New sliders go after Theme and Fades. `kt_host` set by the
+host (Kalibre) means it does both itself. The code is the same in the whole
+family: change it everywhere or nowhere.

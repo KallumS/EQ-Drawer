@@ -64,6 +64,14 @@
         <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/1481ab6fa26c6594de854f74317668308b50fea7/effects/ed_dsp.jsfx-inc</source>
         <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/1481ab6fa26c6594de854f74317668308b50fea7/effects/ed_ui.jsfx-inc</source>
       </version>
+      <version name="1.3" author="kallums" time="2026-12-28T19:32:26Z">
+        <changelog><![CDATA[Twenty themes to choose from now: Porcelain is gone. Whichever other theme you use stays as it is.]]></changelog>
+        <source main="main" file="EQ Drawer.jsfx">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/EQ%20Drawer.jsfx</source>
+        <source file="ed_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/ed_curve.jsfx-inc</source>
+        <source file="ed_bands.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/ed_bands.jsfx-inc</source>
+        <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/ed_dsp.jsfx-inc</source>
+        <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/ed_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>

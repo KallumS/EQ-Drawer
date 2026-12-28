@@ -150,11 +150,11 @@ checks.
 
 ## Status
 
-Version 1.0.2. It has passed every check outside REAPER, and has run in
+Version 1.3. It has passed every check outside REAPER, and has run in
 Kalibre (which plays it with REAPER's own EEL2), where a song made with
 all the Drawers found the fault 1.0.1 fixed. It has not yet been loaded
 in REAPER itself: if anything doesn't load or behave as described there,
-that is the first thing to fix.
+that is the first thing to fix. Kalibre's themes and what a click changes fading came in 1.1 (22 December 2026), and its twenty themes in 1.3 (28 December).
 
 ## Licence
 

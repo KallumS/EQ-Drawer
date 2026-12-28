@@ -15,7 +15,7 @@ please explain everything in musical terms (what I'll hear, which
 frequencies), with numbers you've measured. I want it as transparent as
 possible, and no oversampling.
 
-Where we are: **version 1.0.2**, published in `index.xml` on `main`. It
+Where we are: **version 1.3**, published in `index.xml` on `main`. Kalibre's themes and what a click changes fading came in 1.1 (22 December 2026), and its twenty themes in 1.3 (28 December). It
 is the sister of Audio Drawer and Filter Drawer (KallumS/Audio-Drawer,
 KallumS/Filter-Drawer), in the house style of my Good Idea repo
 (KallumS/Good-Idea), following Apple's HIG. 1.0.1 (a quick, rough drawing

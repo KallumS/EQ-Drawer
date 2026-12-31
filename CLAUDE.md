@@ -33,6 +33,7 @@ house style, what Good Idea does.
 | `tests/check.py` | `ok`, `eq`, `near`, `done`; `load`, `curve`, `set_curve`, `bands`, `set_band`, `call` (any script function by name). |
 | `tools/test.sh` | The case check, then every suite (about four minutes). |
 | `tools/case_check.py` | Finds a local whose name hides a global in all but case, and two globals spelt alike but for case (EEL2 ignores case). |
+| `tools/check_install.py` | After a release: fetches the README's ReaPack address and compares every file with the commit's. Needs the network, so not in `test.sh`. |
 | `tools/bite.sh` | Breaks the code on purpose in a copy and runs a suite: proves a test bites. |
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
@@ -209,6 +210,7 @@ EQ_DRAWER_SAY=1 python3 tests/test_bands.py    # passing checks too
 | `test_curve.py` | Points and frequencies; every edit and brush by what it promises. |
 | `test_bands.py` | The analog shapes (bells, shelves, cut slopes); Natural's designs against them (bells within 0.7 dB to 20 kHz, shelves 0.1, never worse than bilinear, cuts the boost inverted); the canvas is what plays; the fit on fifteen drawings (a hump, a tilt, a smile, walls, Telephone with and without a hump, a slope, a wave, a vowel, a notch, a small change, a hump rubbed out, Air in both modes, 24 kHz); sliders and REAPER being told; history; the library; thumbnails. |
 | `test_dsp.py` | Natural: no delay, exact when flat, heard = canvas, analog shape to 20 kHz, cuts, glides (on, off, type change, automation sweep), Amount, Output, Bypass. Linear: the delay, exact when flat, the analog shape, symmetric, Output, a steep cut's depth, a notch at 40 Hz and a cut at 25 Hz, a band ringing longer than the filter leaving the rest clean, a 15 kHz bell at 48 kHz, the crossfade (no change of slope), throttled designs. Switching; the sample rate; what a project keeps; nonsense; the spectrum. |
+| `test_runner.py` | `tools/test.sh` itself, with stand-in suites: one that fails, crashes or is missing makes it fail; `near()` refuses a NaN. |
 | `test_ui.py` | Apple's HIG on every state (the band panel too) at 100-200% and three sizes; the canvas's words and lines; every tool, a stroke becoming bands, undo of both, the floor making a cut; the Bands tool (status, choose, drag, wheel, panel, slopes, Frequency slider, Remove, double-clicks, Delete, twelve in use, Esc); keys; Tab; text size; REAPER's sliders; Linear refitting; the Bands slider; every menu; the library and Mine; the words. |
 
 **Prove a test bites** (`tools/bite.sh "what" test_x.py "r(path, old,
@@ -285,3 +287,9 @@ written in the house scheme and are turned as they're set, so **every new
 and 127 are theirs. New sliders go after Theme and Fades. `kt_host` set by the
 host (Kalibre) means it does both itself. The code is the same in the whole
 family: change it everywhere or nowhere.
+
+## The sample rate
+
+`srate` is watched in `@block` as well as in `@init`: with `ext_noinit`,
+REAPER's documentation says not to rely on `@init` running when it changes.
+`dsp_block` runs `dsp_setup` again when `srate` isn't `dsp_rate`.

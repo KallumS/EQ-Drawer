@@ -29,10 +29,12 @@ grey mountain, what goes out as a line over it.
   dragging and automation never click.
 - **Linear**: every frequency keeps its timing - the bands' exact analog
   shape as one long filter, 0.7 seconds long so even a narrow notch at
-  40 Hz keeps its depth. It delays the sound by about 0.4 seconds, which
-  REAPER makes up for on playback.
-- With no bands, what comes out is exactly what went in, bit for bit. A
-  band at 0 dB isn't played at all. Bypass, once it has glided, is the
+  40 Hz keeps its depth. It delays the sound by about 0.4 seconds at 44.1
+  or 48 kHz (0.2 at 96, where the filter lasts half as long), which REAPER
+  makes up for on playback.
+- With no bands and Output at 0 dB, what comes out in Natural is exactly
+  what went in, bit for bit; in Linear, the same but for its delay and
+  rounding far too small to hear. A band at 0 dB isn't played at all. Bypass, once it has glided, is the
   plain sound exactly.
 
 ## The bands
@@ -104,7 +106,7 @@ selected.
 | --- | --- |
 | **Amount** | How much of the boosts and cuts: 100% as drawn, 50% half, 200% twice. The low and high cuts stay. |
 | **Output** | The level of what comes out. |
-| **Natural / Linear** | No delay, or every frequency's timing kept (about 0.4 s of delay, made up for by REAPER). |
+| **Natural / Linear** | No delay, or every frequency's timing kept (about 0.4 s of delay at 44.1 or 48 kHz, made up for by REAPER). |
 | **Bypass** | The plain sound, to compare (Space). |
 
 All are REAPER sliders too, as is every band, so they can be automated.
@@ -128,8 +130,7 @@ With ReaPack: **Extensions > ReaPack > Import repositories…**, paste
     https://raw.githubusercontent.com/KallumS/EQ-Drawer/main/index.xml
 
 then **Extensions > ReaPack > Browse packages**, find **EQ Drawer** and
-install it. (That address works once this repository's work is on its
-main branch.)
+install it.
 
 By hand: copy the five files in `effects/` into one folder in REAPER's
 `Effects` folder (Options > Show REAPER resource path), then add **JS: EQ

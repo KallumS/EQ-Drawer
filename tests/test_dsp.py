@@ -323,6 +323,22 @@ L, _ = impulse(fx)
 C.near(db_at(L, 2000, 44100.0), 6, 0.05, "The sample rate changes: the filters are made again for it")
 C.eq(bands(fx)[0][1:], (1, 2000.0, 6.0, 1.5), "the bands kept")
 
+# and with no @init, which REAPER doesn't promise
+for lin, word in ((0, "Natural"), (1, "Linear")):
+    fx, vm = fresh()
+    fx.set_slider(3, lin)
+    set_band(fx, 0, 1, 1000, 12, 6)
+    settle(fx)
+    vm["srate"] = 96000.0
+    vm["resp_req"] = 0
+    fx.block(64)
+    C.eq(vm["resp_req"], 1.0, f"{word}, a new rate with no @init: the line on the canvas is made again")
+    settle(fx)
+    L, _ = impulse(fx, 40960) if lin else impulse(fx)
+    C.near(db_at(L, 1000, 96000.0), 12, 0.05, f"{word}: the 1 kHz bell stays at 1 kHz")
+    C.near(db_at(L, 2000, 96000.0), 0, 0.5, "and isn't at 2 kHz")
+    C.eq(bands(fx)[0][1:], (1, 1000.0, 12.0, 6.0), "the band kept")
+
 fx, vm = fresh()
 call(fx, "lib_load", 10)
 vm["ui_text"], vm["tool"], vm["fit_max"] = 1.5, 10, 5

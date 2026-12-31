@@ -15,13 +15,13 @@ please explain everything in musical terms (what I'll hear, which
 frequencies), with numbers you've measured. I want it as transparent as
 possible, and no oversampling.
 
-Where we are: **version 1.3**, published in `index.xml` on `main`. Kalibre's themes and what a click changes fading came in 1.1 (22 December 2026), and its twenty themes in 1.3 (28 December). It
+Where we are: **version 1.3.1**, published in `index.xml` on `main`. Kalibre's themes and what a click changes fading came in 1.1 (22 December 2026), and its twenty themes in 1.3 (28 December). 1.3.1 (31 December) keeps every band at its frequency when the sample rate changes. It
 is the sister of Audio Drawer and Filter Drawer (KallumS/Audio-Drawer,
 KallumS/Filter-Drawer), in the house style of my Good Idea repo
 (KallumS/Good-Idea), following Apple's HIG. 1.0.1 (a quick, rough drawing
 gets its bands where they matter, 0011) and 1.0.2 (the cost of a tall,
 narrow bell works at last) came from playing it in my Kalibre app, which
-runs it with REAPER's own EEL2. It passes every test outside REAPER (769
+runs it with REAPER's own EEL2. It passes every test outside REAPER (901
 checks) but has **not been loaded in REAPER itself yet** - if I report what
 happens when I do, start there. The first session's chat (building 1.0)
 is in `docs/EQ Drawer backup 021226.odt`. It is GPL 3.0 (AGPL 3.0 until 21 December).

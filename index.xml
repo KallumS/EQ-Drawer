@@ -72,6 +72,14 @@
         <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/ed_dsp.jsfx-inc</source>
         <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/075241e2456b83ea907c1758ef4291645bf596cd/effects/ed_ui.jsfx-inc</source>
       </version>
+      <version name="1.3.1" author="kallums" time="2026-12-31T10:18:25Z">
+        <changelog><![CDATA[Fixed: every band stays at its own frequency if the sample rate changes while EQ Drawer is loaded. The sound is otherwise the same.]]></changelog>
+        <source main="main" file="EQ Drawer.jsfx">https://raw.githubusercontent.com/KallumS/EQ-Drawer/47d786c76bba92d429d31d2c489a69b3474e38fb/effects/EQ%20Drawer.jsfx</source>
+        <source file="ed_curve.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/47d786c76bba92d429d31d2c489a69b3474e38fb/effects/ed_curve.jsfx-inc</source>
+        <source file="ed_bands.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/47d786c76bba92d429d31d2c489a69b3474e38fb/effects/ed_bands.jsfx-inc</source>
+        <source file="ed_dsp.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/47d786c76bba92d429d31d2c489a69b3474e38fb/effects/ed_dsp.jsfx-inc</source>
+        <source file="ed_ui.jsfx-inc">https://raw.githubusercontent.com/KallumS/EQ-Drawer/47d786c76bba92d429d31d2c489a69b3474e38fb/effects/ed_ui.jsfx-inc</source>
+      </version>
     </reapack>
 
   </category>

@@ -38,6 +38,7 @@ house style, what Good Idea does.
 | `tools/shot.py` | Screenshots (the README's, at 200%). |
 | `tools/backup.py` | The chat, from the session's transcript, as an `.odt` in `docs/`. |
 | `docs/EQ Drawer backup 021226.odt` | The first session's chat (2-8 December 2026: 1.0, and these docs brought up to 1.0.2). |
+| `docs/EQ Drawer backup 010127.odt` | The chat of 30 December 2026 to 1 January 2027: the outside review, its fixes, 1.3.1 and its copy in Kalibre. |
 | `docs/decisions/` | Why things are the way they are. |
 | `docs/sessions/` | What happened in a session. |
 | `docs/HANDOVER.md` | The prompt to start a fresh session with. |

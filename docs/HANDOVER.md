@@ -26,6 +26,10 @@ checks) but has **not been loaded in REAPER itself yet** - if I report what
 happens when I do, start there. The first session's chat (building 1.0)
 is in `docs/EQ Drawer backup 021226.odt`. It is GPL 3.0 (AGPL 3.0 until 21 December).
 
+Kalibre's main has 1.3.1 since 31 December 2026 (its 1.1.17, not released
+yet). The latest chat, from the outside review to there, is in
+`docs/EQ Drawer backup 010127.odt`.
+
 Before you change anything, please:
 
 1. Read `CLAUDE.md` all the way through - especially "EEL2, as REAPER
